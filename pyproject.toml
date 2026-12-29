@@ -1,0 +1,45 @@
+[project]
+name = "evse-hybrid-assistant"
+version = "0.1.0"
+description = "Assistant hybride local / API sensible a l'incertitude base sur EVSE"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pre-commit",
+    "pytest",
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "data",
+    "vendor",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "vendor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+norecursedirs = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "data",
+    "vendor",
+]
+addopts = "-ra"
