@@ -1,0 +1,22 @@
+# Environment variables
+.env
+.env.*
+! .env.example
+
+# Virtual environments
+.venv/
+
+# Cache directories
+data/cache/
+__pycache__/
+.pytest_cache/
+
+# Local model checkpoints
+poids/checkpoints/
+
+# Project directories (exclude all except those explicitly needed)
+data/
+docs/
+src/
+tests/
+vendor/
