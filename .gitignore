@@ -13,10 +13,3 @@ __pycache__/
 
 # Local model checkpoints
 poids/checkpoints/
-
-# Project directories (exclude all except those explicitly needed)
-data/
-docs/
-src/
-tests/
-vendor/
