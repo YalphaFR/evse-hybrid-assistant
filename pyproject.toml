@@ -1,16 +1,41 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "evse-hybrid-assistant"
 version = "0.1.0"
 description = "Assistant hybride local / API sensible a l'incertitude base sur EVSE"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "streamlit>=1.35",
+    "numpy>=1.26",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+evse-sample = "evse_hybrid_assistant.llm_local:main"
 
 [project.optional-dependencies]
-dev = [
-    "pre-commit",
-    "pytest",
-    "ruff",
+ml = [
+    "torch>=2.2",
+    "transformers>=4.40",
+    "tokenizers>=0.19",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.23",
+    "scipy>=1.12",
+    "scikit-learn>=1.4",
+    "tqdm>=4.66",
 ]
+dev = [
+    "basedpyright>=1.20",
+    "pre-commit>=3.7",
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.ruff]
 line-length = 100
@@ -30,11 +55,10 @@ select = ["E", "F", "I", "UP", "B"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["src", "vendor"]
+known-first-party = ["evse_hybrid_assistant", "vendor"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
 norecursedirs = [
     ".git",
     ".venv",
@@ -42,4 +66,17 @@ norecursedirs = [
     "data",
     "vendor",
 ]
-addopts = "-ra"
+addopts = "-q --tb=short -ra"
+
+[tool.basedpyright]
+include = ["src", "tests"]
+exclude = [
+    "**/__pycache__",
+    ".venv",
+    "build",
+    "dist",
+    "data",
+    "vendor",
+]
+pythonVersion = "3.11"
+typeCheckingMode = "standard"

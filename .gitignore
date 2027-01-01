@@ -1,15 +1,28 @@
 # Environment variables
 .env
 .env.*
-! .env.example
+!.env.example
 
 # Virtual environments
 .venv/
 
-# Cache directories
-data/cache/
-__pycache__/
-.pytest_cache/
+# Build & packaging artifacts (setuptools / wheels)
+*.egg-info/
+dist/
+build/
+*.whl
 
-# Local model checkpoints
+# Byte-compiled files & test/lint caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.basedpyright/
+
+# Data, local caches & model checkpoints
+data/cache/
+artifacts/
 poids/checkpoints/
+
+# Local AI / editor artifacts
+.claude

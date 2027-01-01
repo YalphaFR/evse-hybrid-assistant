@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "id": "14084c87abc6",
+  "question": "Who was the monarch of the United Kingdom before Elizabeth II?",
+  "profile": "qwen3_8b",
+  "backend": "ollama_openai_compat",
+  "model": "qwen3:8b",
+  "system_prompt": "Answer the following question as briefly as possible.",
+  "m": 5,
+  "temperature": 0.7,
+  "max_tokens": 32,
+  "reasoning_effort": "none",
+  "eos_explicit_in_logprobs": false,
+  "obs_mass_approx_dedup": 0.412,
+  "samples": [
+    {
+      "sample_idx": 0,
+      "answer": "George VI",
+      "finish_reason": "stop",
+      "has_reasoning": false,
+      "tokens": ["George", " VI"],
+      "token_logprobs": [-0.12, -0.04],
+      "log_prob_sum": -0.16,
+      "prob": 0.852144,
+      "latency_s": 0.184,
+      "usage": {
+        "prompt_tokens": 24,
+        "completion_tokens": 2,
+        "total_tokens": 26
+      }
+    }
+  ],
+  "scoring": {
+    "nli_model": "microsoft/deberta-large-mnli",
+    "clusters": [
+      {
+        "cluster_id": 0,
+        "representative": "George VI",
+        "member_indices": [0, 1, 3],
+        "mass": 0.62,
+        "is_vaguer_than": []
+      }
+    ],
+    "unobserved_mass": 0.2,
+    "se_bits": 1.55,
+    "evse_bits": 1.83,
+    "cluster_assignment_entropy_bits": 0.92
+  },
+  "routing": {
+    "threshold_bits": 1.9,
+    "escalated": false,
+    "selected_source": "local",
+    "final_answer": "George VI",
+    "api_model": null,
+    "api_latency_s": null,
+    "estimated_api_cost_usd": 0.0
+  }
+}
