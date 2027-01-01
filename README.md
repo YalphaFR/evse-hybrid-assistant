@@ -10,39 +10,43 @@ evse-hybrid-assistant/
 │   └── settings.json                  # Garde-fous locaux partagés du repo
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                     # CI GitHub : pre-commit + tests unitaires pytest
+│       └── ci.yml                     # CI GitHub : pre-commit, ruff & tests unitaires pytest
 ├── .gitignore                         # Exclut .env, .claude/settings.local.json, caches, poids
 ├── .env.example                       # Noms de variables sans secrets
 ├── .pre-commit-config.yaml            # Hooks pre-commit, ruff (hors vendor/) & commit-msg
 ├── CLAUDE.md                          # Consignes d'architecture & Git pour Claude Code
-├── pyproject.toml                     # Config centralisée ruff & pytest (hors vendor/)
+├── pyproject.toml                     # Source unique : packaging (src-layout), extras [ml]/[dev], ruff & pytest
 ├── README.md                          # Setup, tests, démo + déclaration d'usage IA générative
-├── requirements.txt
-├── setup.sh                           # Onboarding rapide (venv, deps, hooks Git, .env)
+├── setup.sh                           # Onboarding rapide (venv, install pyproject.toml, hooks Git, .env)
 ├── scripts/
+│   ├── check_quality.sh               # Orchestrateur local (audit imports, lint, tests)
+│   ├── prepare_release_commit.sh      # Hygiène Git avant commit/release
+│   └── sync_deps_check.py             # Audit des imports tiers vs pyproject.toml
 ├── docs/
 │   ├── report.md                      # Rapport technique 2-3 pages
 │   └── schema_contract.json           # Contrat JSON partagé (schema_version: "1.0")
 ├── vendor/                            # Code tiers : adaptation steps 2-5 de EvidentialSemanticEntropy
 │   └── UPSTREAM_NOTES.md              # Commit/source, licence + modifications pour l'oral
 ├── src/
-│   ├── llm_local.py                   # Génération M=5 + récupération log-probs + cache JSON
-│   ├── evse_scoring.py                # Wrapper maison EVSE & SE (NliScorer + appelle vendor/)
-│   ├── router.py                      # Seuil d'escalade vers l'API
-│   ├── llm_api.py                     # Appel LLM haut niveau (uniquement si escalade)
-│   ├── eval_triviaqa.py               # 50 questions, AUROC, choix du seuil, extensions
-│   └── app.py                         # UI Streamlit / Gradio / CLI
+│   └── evse_hybrid_assistant/
+│       ├── llm_local.py               # Génération M=5 + récupération log-probs + cache JSON
+│       ├── evse_scoring.py            # Wrapper maison EVSE & SE (NliScorer + appelle vendor/)
+│       ├── router.py                  # Seuil d'escalade vers l'API
+│       ├── llm_api.py                 # Appel LLM haut niveau (uniquement si escalade)
+│       ├── eval_triviaqa.py           # 50 questions, AUROC, choix du seuil, extensions
+│       └── app.py                     # UI Streamlit / Gradio / CLI
 ├── data/
 │   └── cache/                         # Ignoré par Git : réponses M=5 & probas sur disque
 └── tests/
     ├── fixtures/
     │   └── sample_record.json         # Fixture JSON alignée sur le contrat v1.0
-    ├── test_sanity_evse.py            # Vérifie 1.83 et 2.20 avant tout run GPU
-    ├── test_llm_local_contract.py     # Contrat JSON, parsing log-probs & lecture/écriture cache
-    ├── test_evse_scoring.py           # Clustering, masses, SE/EVSE (mocks + @pytest.mark.integration)
-    ├── test_router_and_api.py         # Seuils d'escalade, fallback/erreurs API, coût/latence
-    ├── test_eval_triviaqa.py          # Alias recall, AUROC, courbes seuil/coût
-    └── test_smoke_e2e.py              # Chaînage bout-en-bout sur fixture locale
+    ├── unit/
+    │   ├── test_sanity_evse.py        # Vérifie 1.83 et 2.20 avant tout run GPU
+    │   ├── test_llm_local_contract.py # Contrat JSON, parsing log-probs & lecture/écriture cache
+    │   ├── test_evse_scoring.py       # Clustering, masses, SE/EVSE (mocks + @pytest.mark.integration)
+    │   ├── test_router_and_api.py     # Seuils d'escalade, fallback/erreurs API, coût/latence
+    │   ├── test_eval_triviaqa.py      # Alias recall, AUROC, courbes seuil/coût
+    │   └── test_smoke_e2e.py          # Chaînage bout-en-bout sur fixture locale
 ```
 
 ## Team & Context
@@ -59,6 +63,8 @@ evse-hybrid-assistant/
 
 ## Setup & Installation
 
+Le projet utilise un **src-layout** avec `pyproject.toml` comme source unique de vérité (`requirements.txt` a été retiré). Les dépendances lourdes d'inférence sont isolées dans l'extra optionnel `[ml]`, et les outils de qualité dans `[dev]`.
+
 ### Option rapide (recommandée sous Linux / WSL / macOS)
 
 ```bash
@@ -67,17 +73,26 @@ chmod +x setup.sh
 source .venv/bin/activate
 ```
 
-Ce script crée `.venv`, installe `requirements.txt` ainsi que `pre-commit`, `ruff` et `pytest`, active les hooks Git (`pre-commit` et `commit-msg`), et copie `.env.example` vers `.env` si absent.
+Pour installer aussi les dépendances d'inférence / scoring (`torch`, `transformers`, `scipy`, etc.) :
+
+```bash
+./setup.sh --ml
+source .venv/bin/activate
+```
+
+Ce script crée `.venv`, installe le paquet en mode éditable depuis `pyproject.toml` (`-e ".[dev]"` ou `-e ".[dev,ml]"` avec `--ml`), installe les hooks Git (`pre-commit` et `commit-msg`), et copie `.env.example` vers `.env` si absent.
 
 ### Option manuelle
 
-1. Créer l'environnement Python et installer les dépendances :
+1. Créer l'environnement Python et installer le projet en mode éditable :
 
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate
-   pip install -r requirements.txt
-   pip install pre-commit ruff pytest
+   python -m pip install --upgrade pip
+   pip install --no-build-isolation -e ".[dev]"
+   # Optionnel (GPU / NLI / évaluation locale) :
+   # pip install --no-build-isolation -e ".[dev,ml]"
    ```
 
 2. Activer les hooks Git locaux (linter `ruff` + format *Conventional Commits*) :
@@ -96,12 +111,18 @@ Ce script crée `.venv`, installe `requirements.txt` ainsi que `pre-commit`, `ru
 4. Vérifier le *sanity check* EVSE/SE (attendu : **1.83** et **2.20**) et les tests unitaires rapides avant tout run GPU :
 
    ```bash
-   pytest -m "not integration" -q
+   ./scripts/check_quality.sh
    ```
 
 ## Tests
 
 La suite est découpée en tests unitaires rapides (sans réseau, Ollama ni DeBERTa) et tests d'intégration marqués `integration` (définis dans `pyproject.toml`) :
+
+- **Pipeline qualité complet (imports, lint, tests rapides) :**
+
+  ```bash
+  ./scripts/check_quality.sh
+  ```
 
 - **Tests unitaires rapides (quotidien / CI) :**
 
@@ -112,13 +133,20 @@ La suite est découpée en tests unitaires rapides (sans réseau, Ollama ni DeBE
 - **Sanity check EVSE (référence papier : 1.83 / 2.20) :**
 
   ```bash
-  pytest tests/test_sanity_evse.py -q
+  pytest tests/unit/test_sanity_evse.py -q
   ```
 
 - **Tests d'intégration (nécessitent Ollama, DeBERTa ou clés API) :**
 
   ```bash
   pytest -m integration -q
+  ```
+
+- **Couverture ponctuelle (sans alourdir la CI) :**
+
+  ```bash
+  coverage run -m pytest -m "not integration" -q
+  coverage report -m --include="src/evse_hybrid_assistant/*"
   ```
 
 Répartition indicative des responsabilités de test :
@@ -129,20 +157,28 @@ Répartition indicative des responsabilités de test :
 ## Git Workflow & Quality Checks
 
 - **Commits :** format *Conventional Commits* imposé (`type(scope): description`, ex. `feat(scoring): add EVSE wrapper`, `test(evse): verify 1.83 and 2.20 scores`). Ne pas utiliser `git commit --no-verify`.
-- **Linter :** `ruff` (avec exclusion de `vendor/` pour préserver le code tiers intact).
+- **Linter & formatage :** `ruff` (avec exclusion de `vendor/` pour préserver le code tiers intact).
 
   ```bash
+  ruff check .
+  ruff format --check .
   pre-commit run --all-files
   ```
 
-- **CI GitHub :** chaque `push` sur `main` et chaque Pull Request déclenche `.github/workflows/ci.yml` (`pre-commit` + `pytest -m "not integration" -q`).
+- **Audit des dépendances :** vérifie la cohérence des imports tiers avec `pyproject.toml`.
+
+  ```bash
+  python scripts/sync_deps_check.py
+  ```
+
+- **CI GitHub :** chaque `push` sur `main` et chaque Pull Request déclenche `.github/workflows/ci.yml` (installation via `pyproject.toml` `.[dev]`, `pre-commit`, `ruff check`/`format --check`, `pytest -q`).
 
 ## Running the Demo & Evaluation
 
 - **Interface (CLI / Streamlit / Gradio) :**
 
   ```bash
-  python -m src.app
+  python -m evse_hybrid_assistant.app
   ```
 
   Affiche la réponse finale, la source (`local` ou `api`), les scores **EVSE** / **SE**, et les $M = 5$ réponses échantillonnées avec leurs probabilités.
@@ -150,7 +186,7 @@ Répartition indicative des responsabilités de test :
 - **Mini-évaluation TriviaQA (50 questions) :**
 
   ```bash
-  python -m src.eval_triviaqa
+  python -m evse_hybrid_assistant.eval_triviaqa
   ```
 
   Calcule l'exact-match / alias recall, l'AUROC d'EVSE et de SE, et enregistre les résultats de cache dans `data/cache/` (exclu de Git).
