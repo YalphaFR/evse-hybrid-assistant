@@ -1,0 +1,24 @@
+# config/base.toml
+# Paramètres communs à tous les profils de modèle
+
+[paths]
+cache_dir = "data/cache"
+smoke_artifact = "artifacts/smoke/qwen3_8b_logprobs_smoke.json"
+
+[local_llm]
+backend = "ollama_openai_compat"
+base_url = "http://127.0.0.1:11434"
+system_prompt = "Answer the following question as briefly as possible."
+timeout_s = 120
+top_logprobs = 3
+
+[sampling]
+m = 5
+temperature = 0.7
+max_tokens = 32
+eos_explicit_in_logprobs = false
+
+[evse]
+nli_model = "microsoft/deberta-large-mnli"
+sanity_expected = [1.83, 2.20]
+escalation_threshold = 1.5  # Valeur de départ à ajuster après l'évaluation TriviaQA

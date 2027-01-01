@@ -25,8 +25,10 @@ echo "→ Installation des dépendances..."
 python3 -m pip install --upgrade pip
 if [ -f "requirements.txt" ]; then
     pip install -r requirements.txt
+else
+    echo "Attention : requirements.txt introuvable, étape ignorée."
 fi
-pip install pre-commit ruff pytest
+pip install --no-build-isolation -e ".[dev]"
 
 # 4. Installer les hooks Git (pre-commit + commit-msg)
 if [ -f ".pre-commit-config.yaml" ]; then

@@ -1,0 +1,4 @@
+# config/qwen3_8b.toml
+[local_llm]
+model = "qwen3:8b"
+reasoning_effort = "none"
